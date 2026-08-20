@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aula — Células, Organelas, Tecidos e Sistemas</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=Space+Mono:wght@400;700&display=swap');
+
+  :root{
+    --bg-deep: #06141b;
+    --bg-panel: #0c2027;
+    --bg-panel-2: #102b34;
+    --line: rgba(120, 220, 200, 0.18);
+    --teal: #4ee2c2;
+    --teal-dim: #2c9c85;
+    --amber: #ffb347;
+    --coral: #ff6b6b;
+    --violet: #b39ddb;
+    --ink: #eaf6f3;
+    --ink-dim: #9fc4bd;
+    --serif: 'Fraunces', serif;
+    --mono: 'Space Mono', monospace;
+  }
+
+  *{ box-sizing:border-box; }
+
+  body{
+    margin:0;
+    background:
+      radial-gradient(ellipse at 15% 0%, rgba(78,226,194,0.10), transparent 45%),
+      radial-gradient(ellipse at 85% 100%, rgba(179,157,219,0.08), transparent 45%),
+      var(--bg-deep);
+    color:var(--ink);
+    font-family:var(--mono);
+    min-height:100vh;
+    padding:28px 16px 80px;
+  }
+
+  /* faint scanline / grain texture */
+  body::before{
+    content:"";
+    position:fixed; inset:0;
+    background-image: repeating-linear-gradient(0deg, rgba(255,255,255,0.012) 0px, rgba(255,255,255,0.012) 1px, transparent 1px, transparent 3px);
+    pointer-events:none;
+    z-index:0;
+  }
+
+  .wrap{ max-width:960px; margin:0 auto; position:relative; z-index:1; }
+
+  header.top{
+    text-align:center;
+    margin-bottom:28px;
+    padding-bottom:22px;
+    border-bottom:1px dashed var(--line);
+  }
+  .eyebrow{
+    font-size:11px; letter-spacing:0.25em; text-transform:uppercase;
+    color:var(--teal); opacity:0.85; margin-bottom:10px;
+  }
+  h1{
+    font-family:var(--serif); font-weight:700; font-style:italic;
+    font-size:clamp(28px,5vw,42px); margin:0 0 10px; line-height:1.1;
+    color:var(--ink);
+  }
+  h1 span{ color:var(--teal); font-style:normal; }
+  .sub{ color:var(--ink-dim); font-size:13px; max-width:520px; margin:0 auto; }
+
+  /* NAV TABS */
+  nav.tabs{
+    display:flex; flex-wrap:wrap; gap:8px; justify-content:center;
+    margin-bottom:26px;
+  }
+  nav.tabs button{
+    font-family:var(--mono); font-size:12px; letter-spacing:0.03em;
+    background:var(--bg-panel); color:var(--ink-dim);
+    border:1px solid var(--line); border-radius:999px;
+    padding:9px 16px; cursor:pointer; transition:all .2s ease;
+  }
+  nav.tabs button:hover{ color:var(--ink); border-color:var(--teal-dim); }
+  nav.tabs button.active{
+    background:var(--teal); color:#04201a; border-color:var(--teal);
+    font-weight:700;
+  }
+
+  section.panel{ display:none; animation: fadeIn .4s ease; }
+  section.panel.active{ display:block; }
+  @keyframes fadeIn{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);} }
+
+  .card-block{
+    background:var(--bg-panel);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:22px 24px;
+    margin-bottom:18px;
+    position:relative;
+  }
+  .card-block h2{
+    font-family:var(--serif); font-style:italic; font-weight:600;
+    font-size:20px; margin:0 0 12px; color:var(--teal);
+  }
+  .card-block p, .card-block li{ font-size:13.5px; line-height:1.7; color:var(--ink-dim); }
+  .card-block strong{ color:var(--ink); }
+
+  /* hierarchy chain */
+  .chain{
+    display:flex; flex-wrap:wrap; align-items:center; justify-content:center;
+    gap:6px; margin:18px 0; font-family:var(--mono); font-size:13px;
+  }
+  .chain .node{
+    background:var(--bg-panel-2); border:1px solid var(--line);
+    padding:8px 14px; border-radius:10px; color:var(--ink);
+    white-space:nowrap;
+  }
+  .chain .arrow{ color:var(--teal); font-size:16px; }
+
+  .example-box{
+    background:var(--bg-panel-2); border-left:3px solid var(--amber);
+    padding:12px 16px; border-radius:8px; font-size:13px; margin-top:14px;
+    color:var(--ink-dim);
+  }
+
+  /* ORGANELLE FLIP CARDS */
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(150px,1fr));
+    gap:14px;
+  }
+  .flip-card{ perspective:1000px; height:150px; cursor:pointer; }
+  .flip-inner{
+    position:relative; width:100%; height:100%;
+    transition:transform .55s cubic-bezier(.4,.2,.2,1);
+    transform-style:preserve-3d;
+  }
+  .flip-card.flipped .flip-inner{ transform:rotateY(180deg); }
+  .face{
+    position:absolute; inset:0; backface-visibility:hidden;
+    border-radius:12px; border:1px solid var(--line);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; padding:12px;
+  }
+  .face.front{
+    background:var(--bg-panel-2);
+  }
+  .face.front .icon{ font-size:30px; margin-bottom:8px; }
+  .face.front .name{ font-family:var(--serif); font-style:italic; font-weight:600; font-size:14px; color:var(--ink); }
+  .face.back{
+    background:linear-gradient(155deg, #103b34, #0c2027);
+    transform:rotateY(180deg);
+    font-size:11.5px; line-height:1.5; color:var(--ink);
+  }
+  .face.back .fn-label{ color:var(--teal); font-weight:700; margin-bottom:4px; display:block; }
+  .face.back .macete{ margin-top:8px; color:var(--amber); font-style:italic; }
+  .tap-hint{ font-size:9px; color:var(--ink-dim); opacity:.6; position:absolute; bottom:6px; }
+
+  /* CELL TYPE CARDS */
+  .type-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:14px; }
+  .type-card{
+    background:var(--bg-panel-2); border:1px solid var(--line); border-radius:12px;
+    padding:16px; transition:border-color .2s;
+  }
+  .type-card:hover{ border-color:var(--teal-dim); }
+  .type-card .icon{ font-size:24px; }
+  .type-card h3{ font-family:var(--serif); font-style:italic; font-size:16px; margin:8px 0 4px; color:var(--ink); }
+  .type-card p{ font-size:12.5px; margin:0; }
+  .type-card .tag{
+    display:inline-block; margin-top:8px; font-size:10px; color:var(--coral);
+    border:1px solid rgba(255,107,107,0.4); padding:2px 8px; border-radius:999px;
+  }
+
+  /* TISSUE CARDS */
+  .tissue-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:14px; }
+  .tissue-card{
+    background:var(--bg-panel-2); border-radius:12px; padding:18px;
+    border-top:3px solid var(--teal);
+  }
+  .tissue-card:nth-child(2){ border-top-color:var(--amber); }
+  .tissue-card:nth-child(3){ border-top-color:var(--coral); }
+  .tissue-card:nth-child(4){ border-top-color:var(--violet); }
+  .tissue-card h3{ font-family:var(--serif); font-style:italic; margin:6px 0; color:var(--ink); }
+  .tissue-card p{ font-size:12.5px; margin:0 0 8px; }
+  .tissue-card ul{ margin:0; padding-left:16px; font-size:12px; }
+
+  /* SYSTEMS GRID */
+  .sys-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; }
+  .sys-item{
+    background:var(--bg-panel-2); border:1px solid var(--line); border-radius:10px;
+    padding:12px; font-size:12px;
+  }
+  .sys-item .num{ font-family:var(--serif); font-style:italic; color:var(--teal); font-size:11px; }
+  .sys-item strong{ display:block; font-size:13px; margin:3px 0 4px; color:var(--ink); }
+
+  /* MENTAL MAP */
+  .mindmap{
+    font-family:var(--mono); font-size:12px; line-height:2.1; text-align:center; color:var(--ink-dim);
+    white-space:pre-wrap;
+  }
+  .mindmap .lvl1{ color:var(--teal); font-size:15px; font-weight:700; }
+  .mindmap .lvl2{ color:var(--amber); }
+  .mindmap .lvl3{ color:var(--violet); }
+
+  /* QUICK ID REFERENCE */
+  .id-list{ display:flex; flex-direction:column; gap:8px; }
+  .id-row{
+    display:flex; gap:12px; align-items:flex-start;
+    background:var(--bg-panel-2); border-radius:10px; padding:10px 14px; font-size:12.5px;
+  }
+  .id-row .q{ color:var(--ink); flex:1; }
+  .id-row .a{ color:var(--teal); font-weight:700; white-space:nowrap; }
+
+  /* QUIZ */
+  #quiz-wrap{ text-align:center; }
+  .quiz-progress{
+    display:flex; justify-content:center; gap:6px; margin-bottom:18px;
+  }
+  .quiz-progress .dot{
+    width:8px; height:8px; border-radius:50%; background:var(--line);
+    transition:background .2s;
+  }
+  .quiz-progress .dot.done{ background:var(--teal-dim); }
+  .quiz-progress .dot.current{ background:var(--teal); }
+
+  .q-card{
+    background:var(--bg-panel); border:1px solid var(--line); border-radius:16px;
+    padding:28px 24px; max-width:600px; margin:0 auto;
+  }
+  .q-count{ font-size:11px; color:var(--teal); letter-spacing:.1em; margin-bottom:10px; }
+  .q-text{ font-family:var(--serif); font-style:italic; font-size:19px; color:var(--ink); margin-bottom:20px; line-height:1.4; }
+  .opt{
+    display:block; width:100%; text-align:left; background:var(--bg-panel-2);
+    border:1px solid var(--line); color:var(--ink); font-family:var(--mono);
+    font-size:13px; padding:12px 16px; border-radius:10px; margin-bottom:10px;
+    cursor:pointer; transition:all .15s;
+  }
+  .opt:hover{ border-color:var(--teal-dim); }
+  .opt.correct{ background:rgba(78,226,194,0.18); border-color:var(--teal); }
+  .opt.wrong{ background:rgba(255,107,107,0.15); border-color:var(--coral); }
+  .opt:disabled{ cursor:default; }
+
+  .feedback{ font-size:12.5px; text-align:left; margin-top:10px; padding:12px 14px; border-radius:10px; display:none; }
+  .feedback.show{ display:block; }
+  .feedback.ok{ background:rgba(78,226,194,0.1); color:var(--teal); border:1px solid rgba(78,226,194,0.3); }
+  .feedback.no{ background:rgba(255,107,107,0.1); color:#ffb3b3; border:1px solid rgba(255,107,107,0.3); }
+
+  .next-btn{
+    margin-top:16px; background:var(--teal); color:#04201a; border:none;
+    font-family:var(--mono); font-weight:700; font-size:13px;
+    padding:11px 26px; border-radius:999px; cursor:pointer; display:none;
+  }
+  .next-btn.show{ display:inline-block; }
+
+  .result-screen{ display:none; }
+  .result-screen.show{ display:block; }
+  .result-emoji{ font-size:44px; margin-bottom:6px; }
+  .result-score{ font-family:var(--serif); font-style:italic; font-size:30px; color:var(--teal); margin:6px 0; }
+  .result-msg{ font-size:13px; color:var(--ink-dim); margin-bottom:20px; }
+  .restart-btn{
+    background:transparent; border:1px solid var(--teal); color:var(--teal);
+    font-family:var(--mono); font-size:12px; padding:9px 20px; border-radius:999px; cursor:pointer;
+  }
+
+  footer{
+    text-align:center; margin-top:30px; font-size:11px; color:var(--ink-dim); opacity:.6;
+  }
+
+  @media (max-width:480px){
+    .card-block{ padding:16px 16px; }
+    .q-card{ padding:22px 16px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="eyebrow">Ficha de Estudo · Biologia Celular</div>
+    <h1>Células, organelas, tecidos <span>&</span> sistemas do corpo humano</h1>
+    <p class="sub">Toque nas cartas para virar, navegue pelas abas e teste seu conhecimento no quiz final.</p>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="inicio">🧬 Início</button>
+    <button class="tab-btn" data-tab="organelas">🔬 Organelas</button>
+    <button class="tab-btn" data-tab="tipos">🩸 Tipos de Células</button>
+    <button class="tab-btn" data-tab="tecidos">🧱 Tecidos</button>
+    <button class="tab-btn" data-tab="sistemas">⚙️ Sistemas</button>
+    <button class="tab-btn" data-tab="mapa">🧠 Mapa Mental</button>
+    <button class="tab-btn" data-tab="quiz">🎯 Quiz</button>
+  </nav>
+
+  <!-- INÍCIO -->
+  <section class="panel active" id="inicio">
+    <div class="card-block">
+      <h2>O que é uma célula?</h2>
+      <p>A célula é a <strong>unidade básica dos seres vivos</strong>. Pense no corpo humano como uma empresa, organizada em níveis hierárquicos:</p>
+      <div class="chain">
+        <div class="node">🧍 Organismo</div><div class="arrow">→</div>
+        <div class="node">⚙️ Sistemas</div><div class="arrow">→</div>
+        <div class="node">🫀 Órgãos</div><div class="arrow">→</div>
+        <div class="node">🧱 Tecidos</div><div class="arrow">→</div>
+        <div class="node">🔬 Células</div>
+      </div>
+      <div class="example-box">
+        <strong>Exemplo:</strong> 🔬 célula muscular → 🧱 tecido muscular → ❤️ coração → 🫀 sistema cardiovascular → 🧍 ser humano
+      </div>
+    </div>
+
+    <div class="card-block">
+      <h2>Como identificar uma célula animal</h2>
+      <p>Uma célula humana é uma <strong>célula eucarionte animal</strong>. Isso significa que ela possui:</p>
+      <ul>
+        <li>🧠 núcleo definido</li>
+        <li>🧫 membrana plasmática</li>
+        <li>⚙️ organelas membranosas</li>
+        <li>❌ não possui parede celular</li>
+        <li>❌ não possui cloroplastos</li>
+      </ul>
+    </div>
+
+    <div class="card-block">
+      <h2>A fábrica de proteínas — sequência-chave</h2>
+      <p>Uma das sequências mais cobradas em prova: como a célula produz e envia uma proteína.</p>
+      <div class="chain">
+        <div class="node">🧠 DNA</div><div class="arrow">→</div>
+        <div class="node">📝 RNA</div><div class="arrow">→</div>
+        <div class="node">🏭 Ribossomo</div><div class="arrow">→</div>
+        <div class="node">🧵 RER</div><div class="arrow">→</div>
+        <div class="node">📦 Golgi</div><div class="arrow">→</div>
+        <div class="node">🚚 Vesícula</div><div class="arrow">→</div>
+        <div class="node">🎯 Destino</div>
+      </div>
+      <div class="example-box">Ribossomo fabrica → RER processa/transporta → Golgi modifica/empacota → vesícula transporta.</div>
+    </div>
+  </section>
+
+  <!-- ORGANELAS -->
+  <section class="panel" id="organelas">
+    <div class="card-block">
+      <h2>Organelas — toque para ver a função e o macete</h2>
+      <div class="grid" id="organelle-grid"></div>
+    </div>
+  </section>
+
+  <!-- TIPOS DE CÉLULAS -->
+  <section class="panel" id="tipos">
+    <div class="card-block">
+      <h2>Tipos especializados de células humanas</h2>
+      <p>Todas nascem da mesma origem genética, mas se especializam para funções diferentes.</p>
+      <div class="type-grid" id="type-grid"></div>
+    </div>
+  </section>
+
+  <!-- TECIDOS -->
+  <section class="panel" id="tecidos">
+    <div class="card-block">
+      <h2>Os 4 tecidos do corpo humano</h2>
+      <div class="tissue-grid" id="tissue-grid"></div>
+    </div>
+  </section>
+
+  <!-- SISTEMAS -->
+  <section class="panel" id="sistemas">
+    <div class="card-block">
+      <h2>Os 12 sistemas do corpo humano</h2>
+      <div class="sys-grid" id="sys-grid"></div>
+    </div>
+  </section>
+
+  <!-- MAPA MENTAL -->
+  <section class="panel" id="mapa">
+    <div class="card-block">
+      <h2>Mapa mental para revisão rápida</h2>
+      <div class="mindmap">
+<span class="lvl1">🧍 ORGANISMO</span>
+   │
+<span class="lvl1">⚙️ SISTEMA</span>
+   │
+<span class="lvl1">🫀 ÓRGÃO</span>
+   │
+<span class="lvl1">🧱 TECIDO</span>
+   │
+<span class="lvl1">🔬 CÉLULA</span>
+   │
+┌──┴──┐
+<span class="lvl2">🧠 NÚCLEO</span>   <span class="lvl2">🛡️ MEMBRANA</span>
+   │
+<span class="lvl3">🧬 DNA</span>
+   │
+┌──────┼──────┐
+<span class="lvl3">⚡ MITOCÔNDRIA</span>  <span class="lvl3">🏭 RIBOSSOMO</span>  <span class="lvl3">📦 GOLGI</span>
+   │            │
+ <span class="lvl2">ATP</span>       <span class="lvl2">PROTEÍNA</span>
+      </div>
+    </div>
+
+    <div class="card-block">
+      <h2>Identificação rápida — "o que é isso na imagem?"</h2>
+      <div class="id-list" id="id-list"></div>
+    </div>
+
+    <div class="card-block">
+      <h2>Ordem de prioridade para estudar</h2>
+      <ol style="font-size:13.5px; color:var(--ink-dim); line-height:1.9;">
+        <li><strong style="color:var(--ink)">Organelas</strong> — nome → identificação → função</li>
+        <li><strong style="color:var(--ink)">Tipos celulares</strong> — hemácia, leucócito, neurônio, espermatozoide, óvulo, adipócito, musculares</li>
+        <li><strong style="color:var(--ink)">Tecidos</strong> — epitelial, conjuntivo, muscular, nervoso</li>
+        <li><strong style="color:var(--ink)">Níveis de organização</strong> — célula → tecido → órgão → sistema → organismo</li>
+        <li><strong style="color:var(--ink)">Sistemas</strong> — função principal de cada um</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- QUIZ -->
+  <section class="panel" id="quiz">
+    <div id="quiz-wrap">
+      <div class="quiz-progress" id="quiz-progress"></div>
+
+      <div class="q-card" id="q-card">
+        <div class="q-count" id="q-count"></div>
+        <div class="q-text" id="q-text"></div>
+        <div id="q-options"></div>
+        <div class="feedback" id="q-feedback"></div>
+        <button class="next-btn" id="next-btn">Próxima →</button>
+      </div>
+
+      <div class="q-card result-screen" id="result-screen">
+        <div class="result-emoji" id="result-emoji">🎉</div>
+        <div class="result-score" id="result-score"></div>
+        <div class="result-msg" id="result-msg"></div>
+        <button class="restart-btn" id="restart-btn">Refazer quiz</button>
+      </div>
+    </div>
+  </section>
+
+  <footer>feito com carinho para revisão de prova · biologia celular</footer>
+</div>
+
+<script>
+/* ---------- TAB NAVIGATION ---------- */
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.tab).classList.add('active');
+    window.scrollTo({top:0, behavior:'smooth'});
+  });
+});
+
+/* ---------- ORGANELLE DATA ---------- */
+const organelles = [
+  {icon:'🧠', name:'Núcleo', fn:'Controla a célula e guarda o DNA.', macete:'Núcleo = cérebro da célula'},
+  {icon:'🛡️', name:'Membrana plasmática', fn:'Controla entrada e saída de substâncias (permeabilidade seletiva).', macete:'Membrana = porteiro'},
+  {icon:'🏭', name:'Ribossomo', fn:'Produz proteínas. Livre no citoplasma ou aderido ao RER.', macete:'Ribossomo = fábrica de proteínas'},
+  {icon:'⚡', name:'Mitocôndria', fn:'Produz ATP, a energia da célula. Tem dobras internas (cristas).', macete:'Mito = motor energético'},
+  {icon:'📦', name:'Complexo de Golgi', fn:'Modifica, empacota, armazena e distribui substâncias.', macete:'Golgi = correios da célula'},
+  {icon:'🧵🔵', name:'Retículo Rugoso (RER)', fn:'Tem ribossomos aderidos; processa proteínas para secreção.', macete:'Rugoso → ribossomo → proteína'},
+  {icon:'🧵⚪', name:'Retículo Liso (REL)', fn:'Sem ribossomos; produz lipídios, desintoxica e armazena cálcio.', macete:'Liso → sem pontinhos → lipídios'},
+  {icon:'♻️', name:'Lisossomo', fn:'Digestão intracelular; degrada partículas e componentes danificados.', macete:'Lisossomo = reciclagem/digestão'},
+  {icon:'🧱', name:'Citoesqueleto', fn:'Sustentação, forma e movimentação de componentes celulares.', macete:'Citoesqueleto = esqueleto da célula'},
+  {icon:'🧬', name:'DNA', fn:'Guarda as informações genéticas que comandam a célula.', macete:'Fica dentro do núcleo'},
+  {icon:'💧', name:'Vacúolo/vesícula', fn:'Armazenamento e transporte de substâncias.', macete:'Bolsinha de transporte'},
+];
+
+const grid = document.getElementById('organelle-grid');
+organelles.forEach(o=>{
+  const card = document.createElement('div');
+  card.className='flip-card';
+  card.innerHTML = `
+    <div class="flip-inner">
+      <div class="face front">
+        <div class="icon">${o.icon}</div>
+        <div class="name">${o.name}</div>
+        <div class="tap-hint">toque</div>
+      </div>
+      <div class="face back">
+        <span class="fn-label">Função</span>
+        ${o.fn}
+        <div class="macete">💡 ${o.macete}</div>
+      </div>
+    </div>`;
+  card.addEventListener('click', ()=> card.classList.toggle('flipped'));
+  grid.appendChild(card);
+});
+
+/* ---------- CELL TYPES ---------- */
+const types = [
+  {icon:'🩸', name:'Hemácia', fn:'Transporta oxigênio. Nos mamíferos, madura, não possui núcleo.', tag:'sangue'},
+  {icon:'🛡️', name:'Glóbulo branco (leucócito)', fn:'Defesa do organismo, parte do sistema imunológico.', tag:'defesa'},
+  {icon:'🧬', name:'Espermatozoide', fn:'Gameta masculino; possui flagelo para movimentação.', tag:'reprodução'},
+  {icon:'🥚', name:'Óvulo', fn:'Gameta feminino; célula grande comparada às demais.', tag:'reprodução'},
+  {icon:'🧠', name:'Neurônio', fn:'Recebe e transmite informações (dendritos + axônio).', tag:'nervoso'},
+  {icon:'💪', name:'Músculo esquelético', fn:'Contração voluntária: correr, levantar peso.', tag:'muscular'},
+  {icon:'❤️', name:'Músculo cardíaco', fn:'Contração involuntária, presente no coração.', tag:'muscular'},
+  {icon:'🫃', name:'Músculo liso', fn:'Contração involuntária em órgãos internos e vasos.', tag:'muscular'},
+  {icon:'🧈', name:'Adipócito', fn:'Armazena gordura; isolamento térmico e proteção mecânica.', tag:'adiposo'},
+  {icon:'🧱', name:'Célula epitelial', fn:'Reveste pele, órgãos e cavidades; protege e secreta.', tag:'epitelial'},
+];
+const typeGrid = document.getElementById('type-grid');
+types.forEach(t=>{
+  const el = document.createElement('div');
+  el.className='type-card';
+  el.innerHTML = `<div class="icon">${t.icon}</div><h3>${t.name}</h3><p>${t.fn}</p><span class="tag">${t.tag}</span>`;
+  typeGrid.appendChild(el);
+});
+
+/* ---------- TISSUES ---------- */
+const tissues = [
+  {icon:'🛡️', name:'Epitelial', fn:'Proteção e revestimento — pele, intestino, cavidades internas.'},
+  {icon:'🧱', name:'Conjuntivo', fn:'Sustentação, preenchimento, transporte e defesa.', extra:['ósseo','sanguíneo','adiposo','cartilaginoso']},
+  {icon:'💪', name:'Muscular', fn:'Contração e movimento.', extra:['esquelético (voluntário)','cardíaco (involuntário)','liso (involuntário)']},
+  {icon:'🧠', name:'Nervoso', fn:'Comunicação e controle.', extra:['neurônios','células da glia']},
+];
+const tissueGrid = document.getElementById('tissue-grid');
+tissues.forEach(t=>{
+  const el = document.createElement('div');
+  el.className='tissue-card';
+  el.innerHTML = `<div style="font-size:22px">${t.icon}</div><h3>${t.name}</h3><p>${t.fn}</p>
+    ${t.extra ? '<ul>'+t.extra.map(e=>`<li>${e}</li>`).join('')+'</ul>' : ''}`;
+  tissueGrid.appendChild(el);
+});
+
+/* ---------- SYSTEMS ---------- */
+const systems = [
+  {icon:'🧠', name:'Nervoso', fn:'Processa e coordena respostas'},
+  {icon:'🫃', name:'Digestório', fn:'Digestão e absorção'},
+  {icon:'❤️', name:'Cardiovascular', fn:'Transporta substâncias'},
+  {icon:'🫁', name:'Respiratório', fn:'Trocas gasosas'},
+  {icon:'🚽', name:'Urinário', fn:'Eliminação de resíduos'},
+  {icon:'🧬', name:'Genital masculino', fn:'Produção de espermatozoides'},
+  {icon:'🥚', name:'Genital feminino', fn:'Produção de óvulos'},
+  {icon:'💪', name:'Muscular', fn:'Movimentos corporais'},
+  {icon:'🧴', name:'Tegumentar', fn:'Revestimento e proteção'},
+  {icon:'🦴', name:'Esquelético', fn:'Sustentação e proteção'},
+  {icon:'🧪', name:'Endócrino', fn:'Produção de hormônios'},
+  {icon:'🛡️', name:'Imunológico', fn:'Defesa do organismo'},
+];
+const sysGrid = document.getElementById('sys-grid');
+systems.forEach((s,i)=>{
+  const el = document.createElement('div');
+  el.className='sys-item';
+  el.innerHTML = `<div class="num">${String(i+1).padStart(2,'0')}</div><strong>${s.icon} ${s.name}</strong>${s.fn}`;
+  sysGrid.appendChild(el);
+});
+
+/* ---------- QUICK ID REFERENCE ---------- */
+const idRef = [
+  {q:'Formato oval + dobras internas?', a:'Mitocôndria'},
+  {q:'Estrutura grande e arredondada com DNA?', a:'Núcleo'},
+  {q:'Pequenos pontos isolados?', a:'Ribossomos'},
+  {q:'Rede de membranas com pontinhos?', a:'RER'},
+  {q:'Rede de membranas sem pontinhos?', a:'REL'},
+  {q:'Pilhas de membranas achatadas?', a:'Complexo de Golgi'},
+  {q:'Pequena vesícula com enzimas digestivas?', a:'Lisossomo'},
+  {q:'Limite externo da célula?', a:'Membrana plasmática'},
+  {q:'Corpo celular + dendritos + axônio?', a:'Neurônio'},
+  {q:'Célula especializada no transporte de O₂?', a:'Hemácia'},
+  {q:'Grande quantidade de gordura armazenada?', a:'Adipócito'},
+];
+const idList = document.getElementById('id-list');
+idRef.forEach(r=>{
+  const el = document.createElement('div');
+  el.className='id-row';
+  el.innerHTML = `<div class="q">${r.q}</div><div class="a">→ ${r.a}</div>`;
+  idList.appendChild(el);
+});
+
+/* ---------- QUIZ ---------- */
+const quizData = [
+  {q:'Qual é a sequência correta dos níveis de organização do corpo humano?', opts:['Célula → Tecido → Órgão → Sistema → Organismo','Organismo → Célula → Tecido → Sistema → Órgão','Tecido → Célula → Sistema → Órgão → Organismo'], correct:0, exp:'A ordem correta parte da menor unidade (célula) até o organismo completo.'},
+  {q:'Qual organela é responsável pela produção de ATP?', opts:['Complexo de Golgi','Mitocôndria','Lisossomo'], correct:1, exp:'A mitocôndria é o "motor energético" da célula, produzindo ATP.'},
+  {q:'O que diferencia o RER do REL?', opts:['O RER tem ribossomos aderidos; o REL não','O REL produz proteínas; o RER produz lipídios','Não há diferença entre eles'], correct:0, exp:'RER = rugoso = tem ribossomos = proteínas. REL = liso = sem ribossomos = lipídios.'},
+  {q:'Qual organela funciona como "os correios da célula", empacotando e distribuindo substâncias?', opts:['Ribossomo','Núcleo','Complexo de Golgi'], correct:2, exp:'O Golgi modifica, empacota e envia substâncias para seus destinos finais.'},
+  {q:'A hemácia madura nos mamíferos possui núcleo?', opts:['Sim, sempre','Não, ela perde o núcleo na maturação','Só em algumas espécies humanas'], correct:1, exp:'Hemácias maduras de mamíferos não possuem núcleo — isso maximiza espaço para transportar oxigênio.'},
+  {q:'Quais estruturas são características do neurônio?', opts:['Flagelo e cauda','Dendritos e axônio','Cristas e matriz'], correct:1, exp:'Dendritos recebem sinais e o axônio conduz o impulso nervoso.'},
+  {q:'Qual tipo de tecido muscular tem contração voluntária?', opts:['Estriado esquelético','Estriado cardíaco','Liso'], correct:0, exp:'O músculo estriado esquelético permite movimentos voluntários como correr e levantar peso.'},
+  {q:'Qual é a função principal do adipócito?', opts:['Produzir anticorpos','Armazenar gordura e isolar termicamente','Transmitir impulsos nervosos'], correct:1, exp:'O adipócito armazena energia em forma de gordura e atua no isolamento térmico e proteção mecânica.'},
+  {q:'Qual organela realiza a digestão intracelular?', opts:['Lisossomo','Ribossomo','Citoesqueleto'], correct:0, exp:'O lisossomo contém enzimas digestivas que degradam partículas e componentes danificados.'},
+  {q:'Qual é a função do tecido epitelial?', opts:['Contração e movimento','Proteção e revestimento','Comunicação e controle'], correct:1, exp:'O tecido epitelial reveste superfícies do corpo, protegendo e podendo secretar substâncias.'},
+];
+
+let currentQ = 0, score = 0, answered = false;
+
+function renderProgress(){
+  const prog = document.getElementById('quiz-progress');
+  prog.innerHTML='';
+  quizData.forEach((_,i)=>{
+    const dot = document.createElement('div');
+    dot.className = 'dot' + (i<currentQ?' done':'') + (i===currentQ?' current':'');
+    prog.appendChild(dot);
+  });
+}
+
+function renderQuestion(){
+  answered = false;
+  const item = quizData[currentQ];
+  document.getElementById('q-count').textContent = `PERGUNTA ${currentQ+1} DE ${quizData.length}`;
+  document.getElementById('q-text').textContent = item.q;
+  const optsWrap = document.getElementById('q-options');
+  optsWrap.innerHTML = '';
+  item.opts.forEach((opt,i)=>{
+    const b = document.createElement('button');
+    b.className = 'opt';
+    b.textContent = opt;
+    b.addEventListener('click', ()=> selectAnswer(i));
+    optsWrap.appendChild(b);
+  });
+  document.getElementById('q-feedback').className='feedback';
+  document.getElementById('q-feedback').textContent='';
+  document.getElementById('next-btn').className='next-btn';
+  renderProgress();
+}
+
+function selectAnswer(i){
+  if(answered) return;
+  answered = true;
+  const item = quizData[currentQ];
+  const opts = document.querySelectorAll('.opt');
+  opts.forEach((o,idx)=>{
+    o.disabled = true;
+    if(idx === item.correct) o.classList.add('correct');
+    else if(idx === i) o.classList.add('wrong');
+  });
+  const fb = document.getElementById('q-feedback');
+  if(i === item.correct){
+    score++;
+    fb.className = 'feedback show ok';
+    fb.textContent = '✅ Certo! ' + item.exp;
+  } else {
+    fb.className = 'feedback show no';
+    fb.textContent = '❌ Não foi dessa vez. ' + item.exp;
+  }
+  document.getElementById('next-btn').classList.add('show');
+}
+
+document.getElementById('next-btn').addEventListener('click', ()=>{
+  currentQ++;
+  if(currentQ < quizData.length){
+    renderQuestion();
+  } else {
+    showResult();
+  }
+});
+
+function showResult(){
+  document.getElementById('q-card').style.display='none';
+  const rs = document.getElementById('result-screen');
+  rs.classList.add('show');
+  const pct = Math.round((score/quizData.length)*100);
+  let emoji='🌱', msg='Vale revisar as organelas e os tipos celulares antes da prova.';
+  if(pct>=90){ emoji='🏆'; msg='Domínio completo! Você está pronta para a prova.'; }
+  else if(pct>=70){ emoji='🎉'; msg='Muito bom! Só reforçar alguns pontos específicos.'; }
+  else if(pct>=50){ emoji='💪'; msg='Bom começo — revise o mapa mental e tente de novo.'; }
+  document.getElementById('result-emoji').textContent = emoji;
+  document.getElementById('result-score').textContent = `${score} / ${quizData.length} acertos`;
+  document.getElementById('result-msg').textContent = msg;
+  renderProgress();
+  document.querySelectorAll('.dot').forEach(d=>d.classList.add('done'));
+}
+
+document.getElementById('restart-btn').addEventListener('click', ()=>{
+  currentQ = 0; score = 0;
+  document.getElementById('result-screen').classList.remove('show');
+  document.getElementById('q-card').style.display='block';
+  renderQuestion();
+});
+
+renderQuestion();
+</script>
+</body>
+</html>
